@@ -31,10 +31,18 @@ The source establishes implemented firmware. Hardware current calibration, physi
 
 The four-digit password has only 10,000 numeric combinations. Salted SHA-256 and keypad lockout do not prevent offline guessing after EEPROM extraction. Several source comments describe earlier configurations; executable constants take precedence.
 
+## Prototype photographs
+
+The photographs show the printed enclosure, installed servo horn, door geometry, and prototype wiring. They document assembly, not measured stall recovery or battery performance.
+
+![Printed enclosure and keypad](docs/images/enclosure-front.jpg)
+![Interior servo and electronics](docs/images/interior-servo.jpg)
+![Side view of the latch and door](docs/images/latch-side-view.jpg)
+![Door clearance](docs/images/door-clearance.jpg)
+![Alternate servo horn position](docs/images/servo-horn-position.jpg)
+
 ## Portfolio media to add
 
-- Completed enclosure and electronics photographs
-- Door open/closed and latch close-ups
 - Current wiring schematic
 - Demonstration video
 - Test setup and measured results with conditions
@@ -44,4 +52,5 @@ The four-digit password has only 10,000 numeric combinations. Salted SHA-256 and
 Kevin contributed servo-control and recovery firmware work, battery-monitor development, enclosure CAD/printing, and documentation. Brenden contributed keypad circuitry, hashing, UI integration, and power-latch development. Integration was collaborative.
 
 Course handouts and private correspondence are excluded from this repository.
+
 
