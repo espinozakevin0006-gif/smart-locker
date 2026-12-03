@@ -1,56 +1,30 @@
-# Personal Smart Locker
+# Smart Locker · Low-Power Embedded Control System
 
-A team project by Kevin Espinoza and Brenden Hartung using a standalone ATmega328P and an SG90 servo latch.
+A standalone ATmega328P controls an SG90 servo latch from a resistor-ladder keypad. The team integrated four-digit authentication, EEPROM persistence, Timer1 PWM, a switched battery-sense divider, and watchdog-driven idle polling into a printed enclosure.
 
-## Firmware
+**Prototype evidence.** The public sketch implements the control paths and the photographs show the assembled hardware. Threshold calibration, measured sleep current, and physical blockage recovery remain open bench tests.
 
-The supplied November 16 sketch implements a finite-state machine, resistor-network keypad input, EEPROM salt/hash storage, servo PWM, current-threshold recovery logic, watchdog sleep, battery monitoring, and power-latch control.
+**Contributions.** Kevin Espinoza contributed servo-control and recovery firmware, battery-monitor development, enclosure CAD and printing, and documentation. Brenden Hartung contributed keypad circuitry, hashing, UI integration, and power-latch development. System integration was collaborative.
 
-Open firmware/SmartLockerFSM_11_16/SmartLockerFSM_11_16.ino in Arduino IDE. Select Arduino Uno for the ATmega328P at 16 MHz. Match the hardware wiring and supply before uploading.
+![Smart Locker prototype with keypad installed](docs/images/enclosure-front.jpg)
 
-## Pin assignments
+[Interior servo and wiring](docs/images/interior-servo.jpg) · [Latch side view](docs/images/latch-side-view.jpg) · [Door clearance](docs/images/door-clearance.jpg) · [Servo horn position](docs/images/servo-horn-position.jpg)
 
-| Signal | Pin |
-|---|---|
-| Keypad | A0 |
-| Current sense | A1 |
-| Battery sense | A2 |
-| Salt entropy input | A5 |
-| Locked / unlocked / programming LEDs | D2 / D4 / D7 |
-| Battery divider enable | D8 |
-| Servo control | D9 |
-| Battery indicator | D10 |
-| Power latch hold | D11 |
-| Buzzer | D12 |
+## Firmware and hardware
 
-Timer1 generates 50 Hz control pulses. Final commands are 1675 microseconds locked and 2500 microseconds unlocked. The watchdog interval is nominally 32 ms. Battery checks use the default reference, 140/150-count thresholds, and a switched 11:1 divider.
+- [Integrated November 16 AVR sketch](firmware/SmartLockerFSM_11_16/SmartLockerFSM_11_16.ino)
+- [Engineering notes](docs/engineering.md) cover signal flow, pin assignments, state transitions, timer math, fault behavior, power management, and a bench test matrix.
 
-## Evidence and limitations
+At 16 MHz with prescaler 8, Timer1 counts at 2 MHz. A TOP of 39,999 gives a 20 ms frame (50 Hz). OC1A commands nominal 1,675 µs locked and 2,500 µs unlocked pulses. The move window is 400 ms. Current-threshold recovery commands the previous latch position and returns the state machine after another timed window.
 
-The source establishes implemented firmware. Hardware current calibration, physical blockage recovery, power-cutoff performance, and battery lifetime require supporting test records before being presented as validated results in this portfolio.
+## Build and review
 
-The four-digit password has only 10,000 numeric combinations. Salted SHA-256 and keypad lockout do not prevent offline guessing after EEPROM extraction. Several source comments describe earlier configurations; executable constants take precedence.
+Open `firmware/SmartLockerFSM_11_16/SmartLockerFSM_11_16.ino` in the Arduino IDE with Arduino AVR Boards installed. Select Arduino Uno for the 16 MHz ATmega328P build target, then choose **Verify**. CLI equivalent from the repository root:
 
-## Prototype photographs
+```sh
+arduino-cli compile --fqbn arduino:avr:uno firmware/SmartLockerFSM_11_16
+```
 
-The photographs show the printed enclosure, installed servo horn, door geometry, and prototype wiring. They document assembly, not measured stall recovery or battery performance.
+Arduino Uno compile check passed. The compiler reported 10,742 bytes of flash and 558 bytes of statically allocated SRAM.
 
-![Printed enclosure and keypad](docs/images/enclosure-front.jpg)
-![Interior servo and electronics](docs/images/interior-servo.jpg)
-![Side view of the latch and door](docs/images/latch-side-view.jpg)
-![Door clearance](docs/images/door-clearance.jpg)
-![Alternate servo horn position](docs/images/servo-horn-position.jpg)
-
-## Portfolio media to add
-
-- Current wiring schematic
-- Demonstration video
-- Test setup and measured results with conditions
-
-## Contributions
-
-Kevin contributed servo-control and recovery firmware work, battery-monitor development, enclosure CAD/printing, and documentation. Brenden contributed keypad circuitry, hashing, UI integration, and power-latch development. Integration was collaborative.
-
-Course handouts and private correspondence are excluded from this repository.
-
-
+Verify the standalone chip clock, wiring, reference voltages, servo supply, and pulse endpoints before flashing or coupling the latch. The four-digit credential search space is small and the lab sketch prints verifier bytes after an unlock. The design is a course prototype.
